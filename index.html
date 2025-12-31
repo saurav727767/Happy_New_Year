@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy New Year 2026</title>
+
+<style>
+:root{
+    --card-width: min(92vw, 420px);
+    --frame-gap: 20px;
+}
+
+html,body{
+    margin:0;
+    padding:0;
+    background:black;
+    overflow:hidden;
+    font-family:system-ui, Arial;
+    color:white;
+}
+
+/* ================= BOUNDARY FRAME ================= */
+#frame{
+    position:fixed;
+    inset:var(--frame-gap);
+    border:3px solid gold;
+    border-radius:20px;
+    box-shadow:0 0 25px gold;
+    pointer-events:none;
+    z-index:2;
+}
+
+/* ================= FRONT ================= */
+#front{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:20;
+    text-align:center;
+    padding:20px;
+    animation:blink 1.6s infinite;
+}
+@keyframes blink{50%{opacity:.55}}
+
+#front h1{
+    font-size:clamp(22px,6vw,30px);
+    margin-bottom:10px;
+}
+#front button{
+    margin-top:20px;
+    padding:14px 36px;
+    font-size:clamp(16px,4.5vw,20px);
+    border:none;
+    border-radius:30px;
+    background:gold;
+    cursor:pointer;
+}
+
+/* ================= CARD ================= */
+#card{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:white;
+    color:black;
+    width:var(--card-width);
+    max-height:calc(100vh - 2*var(--frame-gap) - 20px);
+    padding:18px;
+    border-radius:18px;
+    text-align:center;
+    box-shadow:0 0 35px gold;
+    z-index:10;
+    overflow-y:auto;
+    animation:cardIn .9s forwards;
+}
+@keyframes cardIn{
+    to{transform:translate(-50%,-50%) scale(1);}
+}
+
+#card h2{
+    font-size:clamp(20px,5vw,26px);
+    margin-bottom:6px;
+}
+
+/* LOTUS */
+#lotus{
+    font-size:clamp(44px,10vw,60px);
+    animation:lotus 2s infinite;
+}
+@keyframes lotus{50%{transform:scale(1.15)}}
+
+/* SHAYARI */
+#shayari{
+    margin:8px 0;
+    padding:10px;
+    border:1px dashed gold;
+    border-radius:12px;
+    font-size:clamp(14px,4vw,16px);
+    background:#fffbe6;
+}
+
+/* YEARS */
+#yearBox{
+    margin-top:10px;
+    font-size:clamp(22px,6vw,32px);
+    font-weight:bold;
+}
+#y2025{
+    display:inline-block;
+    animation:slowKick 6s forwards;
+}
+@keyframes slowKick{
+    0%{transform:translateX(0)}
+    70%{transform:translateX(0)}
+    100%{
+        transform:translateX(-120vw) rotate(-60deg);
+        opacity:0;
+    }
+}
+#y2026{
+    display:none;
+    color:green;
+    animation:zoomIn 1.1s forwards;
+}
+@keyframes zoomIn{
+    from{transform:scale(0)}
+    to{transform:scale(1)}
+}
+
+/* ================= SOUND CONTROLS ================= */
+#soundControl{
+    margin-top:12px;
+    padding:10px;
+    border-top:1px solid #ddd;
+}
+.control{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:6px 0;
+    font-size:14px;
+}
+.control input{
+    flex:1;
+}
+
+/* ================= BALLOONS ================= */
+.balloon{
+    position:absolute;
+    bottom:-100px;
+    font-size:clamp(28px,8vw,40px);
+    animation:balloonUp linear forwards;
+    z-index:5;
+}
+@keyframes balloonUp{
+    to{transform:translateY(-120vh)}
+}
+
+/* ================= FIREWORK ================= */
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<div id="frame"></div>
+
+<!-- FRONT -->
+<div id="front">
+    <h1>🎁 आप सभी परिवार के लिए सरप्राइज़</h1>
+    👉 Click Here 👈
+    <button onclick="startShow()">CLICK HERE</button>
+</div>
+
+<canvas id="firework"></canvas>
+
+<!-- CARD -->
+<div id="card">
+    <h2>🎉 HAPPY NEW YEAR 🎉</h2>
+    <div id="lotus">🪷</div>
+
+    <div id="shayari">
+        नया साल खुशियाँ लाए,<br>
+        हर घर में मुस्कान सजाए।<br>
+        परिवार संग हर पल खास बने,<br>
+        2026 ढेरों खुशियाँ बरसाए।
+    </div>
+
+    <div id="yearBox">
+        <span id="y2025">2025 👞</span>
+        <span id="y2026">🎆 2026 🎆</span>
+    </div>
+
+    <!-- 🔊 SOUND CONTROL -->
+    <div id="soundControl">
+        <div class="control">
+            🎧 DJ Volume
+            <input type="range" min="0" max="100" value="30" oninput="setDJ(this.value)">
+        </div>
+        <div class="control">
+            🎆 Firecracker Volume
+            <input type="range" min="0" max="100" value="70" oninput="setFire(this.value)">
+        </div>
+    </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="surpriseSound">
+  <source src="audio/surprise.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="djmusic" loop>
+  <source src="audio/djmusic.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="firecracker" loop>
+  <source src="audio/firecracker.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let dj, fire;
+
+function startShow(){
+    document.getElementById("front").style.display="none";
+    document.getElementById("card").style.display="block";
+
+    dj = document.getElementById("djmusic");
+    fire = document.getElementById("firecracker");
+
+    dj.volume = 0.30;
+    fire.volume = 0.70;
+
+    document.getElementById("surpriseSound").play();
+
+    setTimeout(()=>{
+        dj.play();
+        fire.play();
+    },1500);
+
+    setTimeout(()=>{
+        document.getElementById("y2026").style.display="inline-block";
+    },5000);
+}
+
+/* VOLUME CONTROLS */
+function setDJ(val){
+    if(dj) dj.volume = val/100;
+}
+function setFire(val){
+    if(fire) fire.volume = val/100;
+}
+
+/* BALLOONS */
+const balloons=["🎈","🎊","🎉"];
+setInterval(()=>{
+    let b=document.createElement("div");
+    b.className="balloon";
+    b.innerHTML=balloons[Math.floor(Math.random()*balloons.length)];
+    b.style.left=(10+Math.random()*80)+"%";
+    b.style.animationDuration=(8+Math.random()*4)+"s";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),13000);
+},900);
+
+/* FIREWORK */
+const canvas=document.getElementById("firework");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+resize();window.onresize=resize;
+
+let particles=[];
+setInterval(()=>{
+    let m=40;
+    let x=m+Math.random()*(canvas.width-2*m);
+    let y=m+Math.random()*(canvas.height*0.55);
+    for(let i=0;i<120;i++){
+        particles.push({
+            x,y,
+            vx:(Math.random()-0.5)*6,
+            vy:(Math.random()-0.5)*6,
+            life:120,
+            color:`hsl(${Math.random()*360},100%,50%)`
+        });
+    }
+},400);
+
+(function animate(){
+    ctx.fillStyle="rgba(0,0,0,0.25)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        p.x+=p.vx;p.y+=p.vy;p.life--;
+        ctx.fillStyle=p.color;
+        ctx.fillRect(p.x,p.y,3,3);
+        if(p.life<=0) particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+})();
+</script>
+
+</body>
+</html>
